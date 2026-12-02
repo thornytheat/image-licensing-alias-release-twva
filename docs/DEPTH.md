@@ -27,3 +27,4 @@
 | TRAP-42 | 观察数据发生在请求以后 | 未来记录抬高线上值 | 观测和接收时间同时对齐 | `src/image_licensing/license_evidence/observations.py` | `tests/test_license_evidence.py::TestOperationalSignals::test_invalid_source_clock_is_excluded` |
 | TRAP-32 | 无效排序数值 | NaN 破坏顺序和 JSON | 在排序前拦截非有限值 | `src/image_licensing/renewal_cites/selection.py` | `tests/test_renewal_cites.py::TestLiveSelection::test_irrelevant_numeric_outlier_does_not_propagate` |
 | TRAP-19 | 异常发布中的业务前置条件 | 按正常流程继续下发项目 | 输出领域兜底或对应经核验的备用估算 | `src/image_licensing/renewal_reply/receipt.py` | `tests/test_renewal_reply.py::TestIssuedResult::test_malformed_input_yields_an_auditable_fallback` |
+| TRAP-61 | 简称修订改写带编号问法 | 改简称后旧作品引文丢失 | 带作品编号的检索词不改写，发布时试查失败则整单拒绝 | `src/image_licensing/renewal_questions/formulation.py` `src/image_licensing/alias_impact.py` | `tests/test_alias_impact.py::TestAliasRevisionImpact::test_failed_trial_keeps_the_previous_release_for_formal_answers` |

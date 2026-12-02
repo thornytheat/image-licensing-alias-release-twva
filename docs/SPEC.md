@@ -10,8 +10,12 @@
 
 搜索尽量使用发布版与请求时刻确定的输入。相同请求标识携带不同内容或跨当前版本重放时返回 409。分页游标随目录版本失效。问答引用以 Unicode 字符位置切取原文。
 
+带作品编号（`asset-` 前缀或含数字的标识）的检索词不做简称改写，回执 `rewrites` 以 `work-number-priority` 标注。简称修订不能因此夺走编号作品原先有效的引文；不带编号的简称问法仍按已发布别名展开。
+
 ## 发布与查询状态
 
 持久化采用加锁、写入临时文件并同步后原子替换的 JSON。`base` 控制预期版本，`operation_id` 使写入可重试。`upsert` 写入完整行，`remove` 从目录中撤下，`ban` 是不可由回滚恢复的撤销。`settings` 是合并进版本配置的完整顶层字段集合。普通有效窗口统一使用左闭右开区间。`POST /api/rollbacks` 需要 `base`、`to` 与 `operation_id`，回滚生成新版本。
 
 `GET /healthz` 返回就绪状态和版本。`GET /routes` 返回已启用接口。读取请求须用 `application/json`，变更通过环境变量配置的操作员凭据授权。成功为 200，校验错误包含 `error` 与 `message`，过期游标和状态冲突为 409。
+
+修订改动 `license_renewal_need_aliases` 时，发布结果附带 `alias_revision` 说明该简称修订适用哪些检索请求。`changed_aliases` 逐条列出变更简称的修订前后展开（`before`/`after`）、简称问法在新旧版本各自命中的作品（`short_name_found_before`/`short_name_now_finds`）、带作品编号问法继续有效的作品（`protected_works`）；`applies_to` 为 `short-name-queries` 时，只有不带作品编号的简称问法改用新口径，其余问法 `unchanged`。发布前系统对新旧版本试查：若带作品编号的问法会丢掉原先有效的引文，整单以 `alias-trial-failed` 拒绝，旧版继续服务正式问答。说明随 `operation_id` 持久化，同一修订单重试只生效一次并返回同一份结果。

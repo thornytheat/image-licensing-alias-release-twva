@@ -2,6 +2,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from .contracts import LicenseRenewalNeed, decode, integer
+from .alias_impact import describe_alias_revision
 from .rights_revisions.service import ImageLicenseTermRegister
 from .renewal_questions.service import parse_license_query, review_explain_dictionary
 from .contract_passages.service import index_image_license_term, retrieve_image_license_terms
@@ -18,7 +19,7 @@ LICENSE_EXPOSURE_ENABLED = False
 
 class ImageLicenseTermDesk:
     def __init__(self, path):
-        self.license_registry = ImageLicenseTermRegister(path, index_image_license_term, retire_image_license_term_withdrawals=True, validate=check_license_publication)
+        self.license_registry = ImageLicenseTermRegister(path, index_image_license_term, retire_image_license_term_withdrawals=True, validate=check_license_publication, describe=describe_alias_revision)
 
     def health(self):
         license_edition_id = self.license_registry.current_license()

@@ -26,10 +26,11 @@ def record_license_release(book, license_number, parent, license_operation, dige
 
 
 class ImageLicenseTermRegister:
-    def __init__(self, path, license_tokenizer, *, retire_image_license_term_withdrawals=False, validate=None):
+    def __init__(self, path, license_tokenizer, *, retire_image_license_term_withdrawals=False, validate=None, describe=None):
         self.document = CatalogFile(path)
         self.license_term_extractor = license_tokenizer
         self.validate = validate
+        self.describe = describe
         self.retire_on_remove = retire_image_license_term_withdrawals
 
     def current_license(self):
@@ -67,6 +68,8 @@ class ImageLicenseTermRegister:
             book['retired'] = sorted(forbidden | retired)
             chapter = {'records': changed, 'rules': rules}
             audit = {'upserted': len(overlay), 'withdrawn': len(update.withdrawals), 'retired': len(retired)}
+            if self.describe is not None:
+                audit.update(self.describe(prior_license_entry, chapter) or {})
             return record_license_release(book, next_license_version, update.license_version, update.operation_id, signature, chapter, audit)
 
     def rollback(self, license_request_body):

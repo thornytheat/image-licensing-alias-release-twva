@@ -64,6 +64,10 @@ def expand(text, license_dictionary):
     return tuple(license_result), license_changes
 
 
+def work_markers(terms):
+    return tuple(term for term in terms if term.startswith('asset-') or any(char.isdigit() for char in term))
+
+
 def exact_limits(text, license_terms, markers):
     tokens = lex(text)
     query_model = {license_token.text for license_token in tokens if any(char.isdigit() for char in license_token.text)}
@@ -96,6 +100,13 @@ def apply(license_draft, license_renewal_need, license_rules):
         license_draft.license_terms = past + tuple(word for word in tail if word not in ignore)
         license_draft.license_changes = [{'rule': 'licensed-asset-context', 'after': ' '.join(license_draft.license_terms)}]
         return
-    license_draft.license_terms, license_draft.license_changes = expand(license_draft.text, dictionary(license_rules))
+    expanded, changes = expand(license_draft.text, dictionary(license_rules))
+    if expanded != direct and work_markers(direct):
+        # A stated work number outranks short names: keep the wording verbatim
+        # so an alias revision cannot detach citations valid for the numbered work.
+        license_draft.license_terms = direct
+        license_draft.license_changes = [{'rule': 'work-number-priority', 'after': ' '.join(direct)}]
+    else:
+        license_draft.license_terms, license_draft.license_changes = expanded, changes
     if license_renewal_need.options.get('require_asset') is True and not any(word.startswith('asset-') for word in license_draft.license_terms):
         license_draft.write_renewal_reply = 'asset-reference-required'
